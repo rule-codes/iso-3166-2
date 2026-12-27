@@ -6,8 +6,7 @@
     import Testing
 
     extension Allocations {
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let subdivision: ISO.`3166`.`2`.Subdivision? = {
+        static let subdivision: ISO.`3166`.`2`.Subdivision? = {
             do { return try ISO.`3166`.`2`.Subdivision("nl-nh") } catch { return nil }
         }()
 
@@ -57,6 +56,25 @@
         func `ISO 3166-2 Subdivision country makes no allocation`() {
             Self.record("ISO.`3166`.`2`.Subdivision.country", expected: 0) {
                 Benchmark.consume(Self.subdivision?.country)
+            }
+        }
+
+        @Test
+        func `ISO 3166-2 Subdivision equality makes no allocation`() throws {
+            let holland = try ISO.`3166`.`2`.Subdivision("nl-nh")
+            let zeeland = try ISO.`3166`.`2`.Subdivision("nl-ze")
+            Self.record("ISO.`3166`.`2`.Subdivision.==(_:_:)", expected: 0) {
+                Benchmark.consume(holland == zeeland)
+            }
+        }
+
+        @Test
+        func `ISO 3166-2 Subdivision hash makes no allocation`() throws {
+            let holland = try ISO.`3166`.`2`.Subdivision("nl-nh")
+            Self.record("ISO.`3166`.`2`.Subdivision.hash(into:)", expected: 0) {
+                var hasher = Hasher()
+                holland.hash(into: &hasher)
+                Benchmark.consume(hasher.finalize())
             }
         }
 

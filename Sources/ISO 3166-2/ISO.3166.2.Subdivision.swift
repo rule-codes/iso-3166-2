@@ -3,9 +3,11 @@ import Standard_Library_Extensions
 
 extension ISO.`3166`.`2` {
 
-    public struct Subdivision: Sendable, Equatable, Hashable {
+    public struct Subdivision: Sendable {
 
         public let value: String
+
+        public let country: ISO.`3166`.`1`.Alpha2
 
         public init(_ value: some StringProtocol) throws(Error) {
             guard value.allSatisfy({ $0.isASCII }) else {
@@ -29,34 +31,34 @@ extension ISO.`3166`.`2` {
                 throw Subdivision.Error.invalidCharacters(normalized)
             }
 
-            guard Self.validCodes.contains(normalized) else {
+            guard let listed = Self.listed[normalized] else {
                 throw Subdivision.Error.invalidSubdivisionCode(normalized)
             }
 
-            self.value = normalized
+            self = listed
         }
     }
 }
 
 extension ISO.`3166`.`2`.Subdivision {
 
-    internal init(unchecked value: String) {
-        self.value = value
+    internal init(country: ISO.`3166`.`1`.Alpha2, region: some StringProtocol) {
+        self.value = "\(country.value)-\(region)"
+        self.country = country
     }
 
-    internal static let validCodes: Set<String> = {
-        Set(allCases.map { $0.value })
-    }()
+    private static let listed: [String: Self] = allCases.reduce(into: [:]) { listed, subdivision in
+        listed[subdivision.value] = subdivision
+    }
 }
 
-extension ISO.`3166`.`2`.Subdivision {
+extension ISO.`3166`.`2`.Subdivision: Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(value)
+    }
 
-    public var country: ISO.`3166`.`1`.Alpha2 {
-        do {
-            return try ISO.`3166`.`1`.Alpha2(value.prefix(2))
-        } catch {
-            preconditionFailure()
-        }
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.value == rhs.value
     }
 }
 

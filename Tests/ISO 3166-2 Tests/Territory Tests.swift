@@ -33,6 +33,15 @@ extension `Territory Tests` {
         }
 
         @Test
+        func `a country with a digit and a region with a sign are refused`() {
+            for code in ["u1-nv", "us-n!"] {
+                #expect(throws: ISO.`3166`.`2`.Subdivision.Error.invalidCharacters(code)) {
+                    try ISO.`3166`.`2`.Subdivision(code)
+                }
+            }
+        }
+
+        @Test
         func `a Kelvin sign is refused`() {
             #expect(throws: ISO.`3166`.`2`.Subdivision.Error.self) { try ISO.`3166`.`2`.Subdivision("us-\u{212A}y") }
         }
@@ -40,6 +49,20 @@ extension `Territory Tests` {
         @Test
         func `a subdivision names its country`() throws {
             #expect(try ISO.`3166`.`2`.Subdivision("nl-nh").country == .nl)
+        }
+
+        @Test
+        func `a listed subdivision starts with the code of its country`() {
+            for subdivision in ISO.`3166`.`2`.Subdivision.allCases {
+                #expect(subdivision.value.hasPrefix(subdivision.country.value + "-"))
+            }
+        }
+
+        @Test
+        func `subdivisions of one country differ by their region`() throws {
+            let holland = try ISO.`3166`.`2`.Subdivision("nl-nh")
+            #expect(try holland != ISO.`3166`.`2`.Subdivision("nl-zh"))
+            #expect(try Set([holland, ISO.`3166`.`2`.Subdivision("NL-NH")]).count == 1)
         }
 
         @Test
@@ -53,6 +76,7 @@ extension `Territory Tests` {
         func `a subdivision encodes as one string and decoding checks it`() throws {
             let data = try JSONEncoder().encode(try ISO.`3166`.`2`.Subdivision("NL-NH"))
             #expect(String(decoding: data, as: UTF8.self) == "\"nl-nh\"")
+            #expect(try JSONDecoder().decode(ISO.`3166`.`2`.Subdivision.self, from: data).country == .nl)
             #expect(throws: (any Swift.Error).self) {
                 try JSONDecoder().decode(ISO.`3166`.`2`.Subdivision.self, from: Data("\"nl-zz\"".utf8))
             }
