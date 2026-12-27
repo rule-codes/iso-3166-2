@@ -1,7 +1,7 @@
 import Foundation
+import ISO_3166_1
 import Testing
 
-@testable import ISO_3166_1
 @testable import ISO_3166_2
 
 enum `Territory Tests` {}
@@ -45,7 +45,7 @@ extension `Territory Tests` {
         @Test
         func `every listed subdivision belongs to an assigned country`() {
             for subdivision in ISO.`3166`.`2`.Subdivision.allCases {
-                #expect(ISO.`3166`.`1`.Alpha2.validCodes.contains(String(subdivision.value.prefix(2))))
+                #expect(throws: Never.self) { try ISO.`3166`.`1`.Alpha2(subdivision.value.prefix(2)) }
             }
         }
 
@@ -102,7 +102,9 @@ extension `Territory Tests` {
         @Test
         func `no code is both a country and exceptional`() {
             for exceptional in ISO.`3166`.`1`.Exceptional.allCases {
-                #expect(!ISO.`3166`.`1`.Alpha2.validCodes.contains(exceptional.value))
+                #expect(throws: ISO.`3166`.`1`.Alpha2.Error.invalidAlpha2Code(exceptional.value)) {
+                    try ISO.`3166`.`1`.Alpha2(exceptional.value)
+                }
             }
         }
 
