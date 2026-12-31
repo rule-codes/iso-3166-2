@@ -1,6 +1,6 @@
 extension ISO.`3166`.`2`.Territory {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case country(ISO.`3166`.`1`.Alpha2.Error)
 
